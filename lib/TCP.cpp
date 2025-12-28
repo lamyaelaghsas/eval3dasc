@@ -1,0 +1,167 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <unistd.h>
+
+#include <sys/types.h>
+#include <sys/socket.h>
+#include <netdb.h>
+
+#include "TCP.h"
+
+
+//-------------FONCTION 1 : ServerSocket-------------
+int ServerSocket(int port)
+{
+    int sEcoute;
+    char portStr[10];
+    
+    sprintf(portStr, "%d", port);
+    
+    // Creation de la socket
+    if ((sEcoute=socket(AF_INET, SOCK_STREAM, 0))== -1)
+        return -1;
+    
+    // utilisation du port sans attendre
+    int value = 1;
+    setsockopt(sEcoute, SOL_SOCKET, SO_REUSEADDR, &value, sizeof(int));
+
+    // Construction de l'adresse
+    struct addrinfo hints;
+    struct addrinfo *results;
+    memset(&hints, 0, sizeof(struct addrinfo));
+    hints.ai_family=AF_INET;
+    hints.ai_socktype=SOCK_STREAM;
+    hints.ai_flags=AI_PASSIVE | AI_NUMERICSERV; // pour une connexion passive
+    if (getaddrinfo(NULL, portStr, &hints, &results) != 0)
+    {
+        close(sEcoute);
+        return -1;
+    }
+    
+    // Liaison de la socket à l'adresse
+    if (bind(sEcoute, results->ai_addr, results->ai_addrlen) < 0)
+    {
+        close(sEcoute);
+        return -1;
+    }
+    
+    freeaddrinfo(results);
+    
+    // Mise à l'écoute de la socket
+    if (listen(sEcoute, SOMAXCONN)== -1)
+    {
+        close(sEcoute);
+        return -1;
+    }
+    
+    return sEcoute;
+}
+
+
+
+//-------------FONCTION 2 : Accept-------------
+int Accept(int sEcoute, char *ipClient)
+{
+    int sService;
+    
+    // Attente d'une connexion
+    if ((sService = accept(sEcoute, NULL, NULL)) == -1)
+        return -1;
+    
+    // Recuperation d'information sur le client connecte
+    if (ipClient != NULL)
+    {
+        struct sockaddr_in adrClient;
+        socklen_t adrClientLen = sizeof(struct sockaddr_in);
+        
+        getpeername(sService, (struct sockaddr*)&adrClient, &adrClientLen);
+        
+        char host[NI_MAXHOST];
+        getnameinfo((struct sockaddr*)&adrClient, adrClientLen,
+                    host, NI_MAXHOST,
+                    NULL, 0,
+                    NI_NUMERICHOST);
+        
+        strcpy(ipClient, host);
+    }
+    
+    return sService;
+}
+
+
+
+//-------------FONCTION 3 : ClientSocket-------------
+int ClientSocket(char* ipServeur, int portServeur)
+{
+    int sClient;
+    char portStr[10];
+    
+    sprintf(portStr, "%d", portServeur);
+    
+    // Creation de la socket
+    if ((sClient = socket(AF_INET, SOCK_STREAM, 0)) == -1)
+        return -1;
+    
+    // Construction de l'adresse du serveur
+    struct addrinfo hints;
+    struct addrinfo *results;
+    memset(&hints, 0, sizeof(struct addrinfo));
+    hints.ai_family = AF_INET;
+    hints.ai_socktype = SOCK_STREAM;
+    hints.ai_flags = AI_NUMERICSERV;
+    if (getaddrinfo(ipServeur, portStr, &hints, &results) != 0)
+    {
+        close(sClient);
+        return -1;
+    }
+    
+    // Demande de connexion
+    if (connect(sClient, results->ai_addr, results->ai_addrlen) == -1)
+    {
+        close(sClient);
+        return -1;
+    }
+    
+    freeaddrinfo(results);
+    return sClient;
+}
+
+
+//-------------FONCTION 4 : Send-------------
+int Send(int sSocket, char* data, int taille)
+{
+    char header[5];  // 4 chiffres + '\0'
+    sprintf(header, "%04d", taille);
+    
+    if (send(sSocket, header, 4, 0) == -1)
+        return -1;
+    
+    if (send(sSocket, data, taille, 0) == -1)
+        return -1;
+    
+    return taille;
+}
+
+
+
+//-------------FONCTION 5 : Receive-------------
+int Receive(int sSocket, char* data)
+{
+    char header[5];
+    int taille;
+    
+    if (recv(sSocket, header, 4, 0) <= 0)
+        return -1;
+    
+    header[4] = '\0';
+    taille = atoi(header);
+    
+    if (recv(sSocket, data, taille, 0) <= 0)
+        return -1;
+    
+    return taille;
+}
+
+
+

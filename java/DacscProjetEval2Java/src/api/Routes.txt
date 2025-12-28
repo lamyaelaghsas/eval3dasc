@@ -1,0 +1,72 @@
+#-------------------------------------------------------------------------------------
+# GET /api/specialties
+http GET 'http://192.168.133.1:8081/api/specialties'
+
+
+
+#-------------------------------------------------------------------------------------
+# GET /api/doctors
+http GET 'http://192.168.133.1:8081/api/doctors'
+
+#-------------------------------------------------------------------------------------
+# GET /api/doctors?name=Maboul
+http GET 'http://192.168.133.1:8081/api/doctors?name=Maboul'
+
+#-------------------------------------------------------------------------------------
+# GET /api/doctors?specialty=Neurologie
+http GET 'http://192.168.133.1:8081/api/doctors?specialty=Neurologie'
+
+
+
+
+#----------------------------nouveau ---------------------------------------------------------
+# POST /api/patients
+http POST http://192.168.133.1:8081/api/patients lastName=CHRLET firstName=CHRIS birthDate=2001-01-01 newPatient=true
+
+#----------------------------existant---------------------------------------------------------
+# POST /api/patients
+http POST http://192.168.133.1:8081/api/patients lastName=Martin firstName=Paul patientId=1 newPatient=false
+
+#------------------------------JSON-------------------------------------------------------
+# POST /api/patients
+http POST http://192.168.133.1:8081/api/patients Content-Type:application/json lastName=Test firstName=JSON birthDate=2001-01-01 newPatient:=true
+
+
+
+
+#-------------------------------------------------------------------------------------
+# GET /api/consultations
+http GET 'http://192.168.133.1:8081/api/consultations'
+
+#-------------------------------------------------------------------------------------
+# GET /api/consultations?date=2025-10-15
+http GET 'http://192.168.133.1:8081/api/consultations?date=2025-12-22'
+
+#-------------------------------------------------------------------------------------
+# GET /api/consultations?doctor=Maboul
+http GET 'http://192.168.133.1:8081/api/consultations?doctor=Maboul'
+
+#-------------------------------------------------------------------------------------
+# GET /api/consultations?specialty=Neurologie
+http GET 'http://192.168.133.1:8081/api/consultations?specialty=Neurologie'
+
+#-------------------------------------------------------------------------------------
+# GET /api/consultations?patientId=249
+http GET 'http://192.168.133.1:8081/api/consultations?patientId=249'
+
+
+
+#-------------------------------------------------------------------------------------
+# PUT /api/consultations?id=3
+http PUT 'http://192.168.133.1:8081/api/consultations?id=3' patientId=1 reason="mal au ventre"
+
+#--------------------------------JSON-----------------------------------------------------
+# PUT /api/consultations?id=3
+http PUT 'http://192.168.133.1:8081/api/consultations?id=3' Content-Type:application/json patientId:=1 reason="Test JSON"
+
+
+
+#-------------------------------------------------------------------------------------
+# DELETE /api/consultations?id=3
+http DELETE 'http://192.168.133.1:8081/api/consultations?id=36'
+
